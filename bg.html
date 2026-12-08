@@ -20,6 +20,7 @@ async function play(p){
     fullScreen:true,hideBackdrop:true,hidePaper:true,disablePointerEvents:true
   });
   setTimeout(()=>log(p),5000);
+  setTimeout(()=>OBR.modal.close(MODAL).catch(()=>{}),14000);
 }
 OBR.onReady(()=>{
   OBR.broadcast.onMessage(CH,async e=>{
