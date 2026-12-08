@@ -1,24 +1,25 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#222639;color:#fff;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-#tabs{display:flex}#tabs button{flex:1;padding:12px;background:#1a1d2e;color:#aab;border:0;font:600 14px system-ui;cursor:pointer}
-#tabs button.on{background:#222639;color:#fff;border-bottom:2px solid #bb99ff}
+#hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1a1d2e;font-size:15px}#tabs{display:flex}#tabs button{flex:1;padding:12px 4px;background:#1a1d2e;color:#aab;border:0;font:600 14px system-ui;cursor:pointer}
+#tabs button.on{background:#222639;color:#fff;border-bottom:2px solid #e8b04a}
 #v{padding:12px}
 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .d{position:relative;aspect-ratio:1;background:#2d3149;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .d:active{background:#3a3f5c}.d svg{width:78%;height:78%}
-.b{position:absolute;top:2px;right:4px;background:#bb99ff;color:#111;border-radius:9px;min-width:18px;text-align:center;font-weight:700;font-size:12px;padding:0 4px}
+.b{position:absolute;top:2px;right:4px;background:#e8b04a;color:#2a1a0c;border-radius:9px;min-width:18px;text-align:center;font-weight:700;font-size:12px;padding:0 4px}
 .m{position:absolute;bottom:2px;left:4px;width:22px;height:22px;border:0;border-radius:50%;background:#444a6b;color:#fff;font-size:15px;line-height:1}
 .row{display:flex;align-items:center;gap:8px;margin:12px 0}.row>*{flex:1}
-button.p{background:#bb99ff;color:#111;border:0;border-radius:10px;padding:12px;font:700 15px system-ui;cursor:pointer}
+button.p{background:#e8b04a;color:#2a1a0c;border:0;border-radius:10px;padding:12px;font:700 15px system-ui;cursor:pointer}
 button.s{background:#3a3f5c;color:#fff;border:0;border-radius:10px;padding:12px;font:600 14px system-ui;cursor:pointer}
 select,input[type=number]{width:100%;background:#1a1d2e;color:#fff;border:1px solid #444a6b;border-radius:8px;padding:9px;font:14px system-ui}
-input[type=range]{width:100%;accent-color:#bb99ff}
+input[type=range]{width:100%;accent-color:#e8b04a}
 .L{max-height:150px;overflow:auto;font-size:13px}.L div{padding:6px 0;border-bottom:1px solid #333857}
 .c{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 small,.h{color:#9aa}.h{font-size:12px;margin-top:6px}label{display:block;margin:12px 0 4px;color:#cbd}
 </style></head><body>
-<div id="tabs"><button id="t1" class="on">ทอยเต๋า</button><button id="t2" style="display:none">DM ควบคุม</button></div>
+<div id="hd"><img src="icon.svg" width="30" height="30"><b>Acorn's Fate Dice</b></div>
+<div id="tabs"><button id="t1" class="on">ทอยเต๋า</button><button id="t2" style="display:none">DM ควบคุม</button><button id="t3">ตั้งค่า</button></div>
 <div id="v"></div>
 <script type="module">
 import {OBR,TYPES,MAX,CH,LIMIT,loadRules,saveRules,range,makePlan} from "./lib.js";
@@ -35,7 +36,7 @@ const seenIds=()=>{try{return JSON.parse(localStorage.getItem("dr.seen")||"[]")}
 async function roll(){
   if(!tot())return;
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const req={id,name:me.name||"Player",pid:me.id,color:me.color,gm,dice:{...cnt},mod};
+  const req={id,name:me.name||"Player",pid:me.id,color:me.color,skin:(()=>{try{return localStorage.getItem("dr.skin")||"acorn"}catch{return"acorn"}})(),gm,dice:{...cnt},mod};
   if(gm){
     const p=makePlan(req,loadRules());
     local(p);
@@ -47,8 +48,8 @@ async function roll(){
 }
 function drawRoll(){
   let h='<div class="g">'+TYPES.map(t=>{
-    const s=t==="d100"?'<circle cx="50" cy="50" r="42" fill="none" stroke="#bb99ff" stroke-width="5"/>':`<polygon points="${SH[t]}" fill="none" stroke="#bb99ff" stroke-width="5" stroke-linejoin="round"/>`;
-    return `<div class="d" data-t="${t}"><svg viewBox="0 0 100 100">${s}<text x="50" y="${t==="d4"?72:57}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${t==="d100"?"%":t.slice(1)}</text></svg>${cnt[t]?`<span class="b">${cnt[t]}</span><button class="m" data-m="${t}">−</button>`:""}</div>`;
+    const s=t==="d100"?'<circle cx="50" cy="50" r="42" fill="#6c4328" stroke="#e8b04a" stroke-width="5" fill="#6c4328"/>':`<polygon points="${SH[t]}" fill="#6c4328" stroke="#e8b04a" stroke-width="5" stroke-linejoin="round"/>`;
+    return `<div class="d" data-t="${t}"><svg viewBox="0 0 100 100">${s}<text x="50" y="${t==="d4"?72:57}" text-anchor="middle" font-size="26" font-weight="700" fill="#fbd35f">${t==="d100"?"%":t.slice(1)}</text></svg>${cnt[t]?`<span class="b">${cnt[t]}</span><button class="m" data-m="${t}">−</button>`:""}</div>`;
   }).join("")+'</div>';
   h+=`<div class="row"><span>ตัวบวก</span><button class="s" id="mm">−</button><b style="text-align:center">${mod>0?"+":""}${mod}</b><button class="s" id="mp">+</button></div>`;
   h+=`<div class="row"><button class="s" id="cl">ล้าง</button><button class="p" id="go" style="flex:2" ${tot()?"":"disabled"}>ทอย ${tot()||""}</button></div><div class="L" id="log"></div>`;
@@ -88,11 +89,20 @@ function drawDM(){
   $("#rs").onclick=()=>{const R2=loadRules();delete R2[sel];saveRules(R2);drawDM()};
   save();
 }
-function show(t){
-  tab=t;$("#t1").className=t==="roll"?"on":"";$("#t2").className=t==="dm"?"on":"";
-  t==="roll"?drawRoll():drawDM();
+function drawSet(){
+  let sk="acorn",vl=70;try{sk=localStorage.getItem("dr.skin")||"acorn";const v=localStorage.getItem("dr.vol");if(v!==null&&isFinite(+v))vl=+v}catch{}
+  $("#v").innerHTML=`<label>สกินลูกเต๋า</label><select id="sk"><option value="acorn">Acorn (ไม้โอ๊ก)</option></select>
+  <label>เสียงลูกเต๋า: <b id="vv">${vl}</b>%</label><input type="range" id="vl" min="0" max="100" value="${vl}">
+  <div class="h">ตั้งค่านี้เก็บไว้ที่เครื่องของแต่ละคน สกินที่ใช้คือสกินของคนที่ทอย</div>`;
+  $("#sk").value=sk;
+  $("#sk").onchange=e=>{try{localStorage.setItem("dr.skin",e.target.value)}catch{}};
+  $("#vl").oninput=e=>{$("#vv").textContent=e.target.value;try{localStorage.setItem("dr.vol",e.target.value)}catch{}};
 }
-$("#t1").onclick=()=>show("roll");$("#t2").onclick=()=>show("dm");
+function show(t){
+  tab=t;$("#t1").className=t==="roll"?"on":"";$("#t2").className=t==="dm"?"on":"";$("#t3").className=t==="set"?"on":"";
+  t==="roll"?drawRoll():t==="dm"?drawDM():drawSet();
+}
+$("#t1").onclick=()=>show("roll");$("#t2").onclick=()=>show("dm");$("#t3").onclick=()=>show("set");
 OBR.onReady(async()=>{
   gm=(await OBR.player.getRole())==="GM";
   me={id:await OBR.player.getId(),name:await OBR.player.getName(),color:await OBR.player.getColor()};
