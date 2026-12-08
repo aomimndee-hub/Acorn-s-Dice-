@@ -1,16 +1,16 @@
 {
-  "name": "DM Rigged 3D Dice",
-  "version": "1.0.1",
+  "name": "Acorn's Fate Dice",
+  "version": "2.0.0",
   "manifest_version": 1,
-  "description": "3D physics dice with DM-only probability control",
+  "description": "3D physics acorn dice with DM-only probability control",
   "author": "aomimndee-hub",
   "icon": "https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg",
   "action": {
-    "title": "3D Dice",
+    "title": "Acorn's Fate Dice",
     "icon": "https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg",
     "popover": "https://aomimndee-hub.github.io/Acorn-s-Dice-/index.html",
-    "height": 580,
-    "width": 360
+    "height": 600,
+    "width": 380
   },
   "background_url": "https://aomimndee-hub.github.io/Acorn-s-Dice-/bg.html"
 }
