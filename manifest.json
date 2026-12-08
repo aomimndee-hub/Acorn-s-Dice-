@@ -1,1 +1,16 @@
-{"manifest_version":1,"name":"DM Rigged 3D Dice","version":"1.0.1","description":"3D physics dice with DM-only probability control","author":"DM","icon":"https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg","action":{"title":"3D Dice","icon":"https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg","popover":"https://aomimndee-hub.github.io/Acorn-s-Dice-/index.html","width":360,"height":580},"background_url":"https://aomimndee-hub.github.io/Acorn-s-Dice-/bg.html"}
+{
+  "name": "DM Rigged 3D Dice",
+  "version": "1.0.1",
+  "manifest_version": 1,
+  "description": "3D physics dice with DM-only probability control",
+  "author": "aomimndee-hub",
+  "icon": "https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg",
+  "action": {
+    "title": "3D Dice",
+    "icon": "https://aomimndee-hub.github.io/Acorn-s-Dice-/icon.svg",
+    "popover": "https://aomimndee-hub.github.io/Acorn-s-Dice-/index.html",
+    "height": 580,
+    "width": 360
+  },
+  "background_url": "https://aomimndee-hub.github.io/Acorn-s-Dice-/bg.html"
+}
