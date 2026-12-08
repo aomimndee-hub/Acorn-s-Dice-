@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#222639;color:#fff;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#tabs{display:flex}#tabs button{flex:1;padding:12px;background:#1a1d2e;color:#aab;border:0;font:600 14px system-ui;cursor:pointer}
+#tabs button.on{background:#222639;color:#fff;border-bottom:2px solid #bb99ff}
+#v{padding:12px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.d{position:relative;aspect-ratio:1;background:#2d3149;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.d:active{background:#3a3f5c}.d svg{width:78%;height:78%}
+.b{position:absolute;top:2px;right:4px;background:#bb99ff;color:#111;border-radius:9px;min-width:18px;text-align:center;font-weight:700;font-size:12px;padding:0 4px}
+.m{position:absolute;bottom:2px;left:4px;width:22px;height:22px;border:0;border-radius:50%;background:#444a6b;color:#fff;font-size:15px;line-height:1}
+.row{display:flex;align-items:center;gap:8px;margin:12px 0}.row>*{flex:1}
+button.p{background:#bb99ff;color:#111;border:0;border-radius:10px;padding:12px;font:700 15px system-ui;cursor:pointer}
+button.s{background:#3a3f5c;color:#fff;border:0;border-radius:10px;padding:12px;font:600 14px system-ui;cursor:pointer}
+select,input[type=number]{width:100%;background:#1a1d2e;color:#fff;border:1px solid #444a6b;border-radius:8px;padding:9px;font:14px system-ui}
+input[type=range]{width:100%;accent-color:#bb99ff}
+.L{max-height:150px;overflow:auto;font-size:13px}.L div{padding:6px 0;border-bottom:1px solid #333857}
+.c{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+small,.h{color:#9aa}.h{font-size:12px;margin-top:6px}label{display:block;margin:12px 0 4px;color:#cbd}
+</style></head><body>
+<div id="tabs"><button id="t1" class="on">ทอยเต๋า</button><button id="t2" style="display:none">DM ควบคุม</button></div>
+<div id="v"></div>
+<script type="module">
+import {OBR,TYPES,MAX,CH,LIMIT,loadRules,saveRules,range,makePlan} from "./lib.js";
+const $=s=>document.querySelector(s);
+const SH={d4:"50,8 92,88 8,88",d6:"16,16 84,16 84,84 16,84",d8:"50,6 92,50 50,94 8,50",d10:"50,6 90,40 50,94 10,40",d12:"50,6 92,38 76,90 24,90 8,38",d20:"50,6 90,28 90,72 50,94 10,72 10,28"};
+const cnt={};let mod=0,gm=false,me={},ps=[],sel="*",tab="roll";
+const tot=()=>TYPES.reduce((a,t)=>a+(cnt[t]||0),0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function local(p){
+  try{localStorage.setItem("dr.local",JSON.stringify(p))}catch{}
+  OBR.broadcast.sendMessage(CH,{k:"plan",plan:p},{destination:"LOCAL"}).catch(()=>{});
+}
+const seenIds=()=>{try{return JSON.parse(localStorage.getItem("dr.seen")||"[]")}catch{return[]}};
+async function roll(){
+  if(!tot())return;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const req={id,name:me.name||"Player",pid:me.id,color:me.color,gm,dice:{...cnt},mod};
+  if(gm){
+    const p=makePlan(req,loadRules());
+    local(p);
+    await OBR.broadcast.sendMessage(CH,{k:"plan",plan:p});
+  }else{
+    await OBR.broadcast.sendMessage(CH,{k:"req",req});
+    setTimeout(()=>{if(!seenIds().includes(id))local(makePlan(req,{}))},2500);
+  }
+}
+function drawRoll(){
+  let h='<div class="g">'+TYPES.map(t=>{
+    const s=t==="d100"?'<circle cx="50" cy="50" r="42" fill="none" stroke="#bb99ff" stroke-width="5"/>':`<polygon points="${SH[t]}" fill="none" stroke="#bb99ff" stroke-width="5" stroke-linejoin="round"/>`;
+    return `<div class="d" data-t="${t}"><svg viewBox="0 0 100 100">${s}<text x="50" y="${t==="d4"?72:57}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${t==="d100"?"%":t.slice(1)}</text></svg>${cnt[t]?`<span class="b">${cnt[t]}</span><button class="m" data-m="${t}">−</button>`:""}</div>`;
+  }).join("")+'</div>';
+  h+=`<div class="row"><span>ตัวบวก</span><button class="s" id="mm">−</button><b style="text-align:center">${mod>0?"+":""}${mod}</b><button class="s" id="mp">+</button></div>`;
+  h+=`<div class="row"><button class="s" id="cl">ล้าง</button><button class="p" id="go" style="flex:2" ${tot()?"":"disabled"}>ทอย ${tot()||""}</button></div><div class="L" id="log"></div>`;
+  $("#v").innerHTML=h;
+  document.querySelectorAll(".d").forEach(e=>e.onclick=()=>{if(tot()<LIMIT){cnt[e.dataset.t]=(cnt[e.dataset.t]||0)+1;drawRoll()}});
+  document.querySelectorAll(".m").forEach(e=>e.onclick=ev=>{ev.stopPropagation();cnt[e.dataset.m]--;drawRoll()});
+  $("#mm").onclick=()=>{mod=Math.max(-99,mod-1);drawRoll()};
+  $("#mp").onclick=()=>{mod=Math.min(99,mod+1);drawRoll()};
+  $("#cl").onclick=()=>{TYPES.forEach(t=>cnt[t]=0);mod=0;drawRoll()};
+  $("#go").onclick=roll;
+  drawLog();
+}
+function drawLog(){
+  const el=$("#log");if(!el)return;
+  let a=[];try{a=JSON.parse(localStorage.getItem("dr.log")||"[]")}catch{}
+  el.innerHTML=a.map(x=>`<div><span class="c" style="background:${esc(x.c||"#888")}"></span><b>${esc(x.n)}</b> <small>${esc(x.s)}</small><br>${esc(x.r)}</div>`).join("")||'<small>ยังไม่มีการทอย</small>';
+}
+function drawDM(){
+  const R=loadRules(),r={on:false,op:"le",n:10,p:70,...R[sel]};
+  const opts=[["*","ผู้เล่นทุกคน"],[me.id,"ตัวฉันเอง (DM)"],...ps.map(p=>[p.id,p.name])];
+  const ops=[["lt","ต่ำกว่า (<)"],["le","น้อยกว่าหรือเท่ากับ (≤)"],["gt","มากกว่า (>)"],["ge","มากกว่าหรือเท่ากับ (≥)"],["eq","เท่ากับ (=)"]];
+  $("#v").innerHTML=`<label>ควบคุมเต๋าของ</label><select id="tg">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===sel?"selected":""}>${esc(o[1])}</option>`).join("")}</select>
+  <label><input type="checkbox" id="on" ${r.on?"checked":""}> เปิดใช้งานกฎนี้</label>
+  <label>ผลเต๋าต่อหนึ่งลูกต้อง</label><div class="row" style="margin-top:0"><select id="op" style="flex:2">${ops.map(o=>`<option value="${o[0]}" ${o[0]===r.op?"selected":""}>${o[1]}</option>`).join("")}</select><input type="number" id="n" value="${r.n}" min="1" max="100"></div>
+  <label>โอกาสเข้าเงื่อนไข: <b id="pv">${r.p}</b>%</label><input type="range" id="p" min="0" max="100" value="${r.p}">
+  <div class="h" id="pre"></div>
+  <div class="h">กฎนี้ซ่อนอยู่ที่เครื่อง DM เท่านั้น ผู้เล่นมองไม่เห็น • ผู้เล่นที่ตั้งกฎเฉพาะตัวจะใช้กฎเฉพาะตัวแทนกฎ "ทุกคน" • ถ้าเงื่อนไขครอบคลุมหรือเป็นไปไม่ได้สำหรับเต๋าชนิดนั้น จะสุ่มปกติ</div>
+  <div class="row"><button class="s" id="rs">รีเซ็ตกฎนี้</button></div>`;
+  const save=()=>{
+    const v={on:$("#on").checked,op:$("#op").value,n:Math.max(1,Math.min(100,parseInt($("#n").value)||1)),p:+$("#p").value};
+    const R2=loadRules();R2[sel]=v;saveRules(R2);
+    $("#pv").textContent=v.p;
+    $("#pre").innerHTML=v.on?TYPES.map(t=>{const g=range(v,MAX[t]);return`${t}: ${g?`${g[0]}–${g[1]} = ${v.p}%`:"สุ่มปกติ"}`}).join("<br>"):"ปิดอยู่: สุ่มปกติ";
+  };
+  ["on","op","n","p"].forEach(i=>{$("#"+i).oninput=save;$("#"+i).onchange=save});
+  $("#tg").onchange=e=>{sel=e.target.value;drawDM()};
+  $("#rs").onclick=()=>{const R2=loadRules();delete R2[sel];saveRules(R2);drawDM()};
+  save();
+}
+function show(t){
+  tab=t;$("#t1").className=t==="roll"?"on":"";$("#t2").className=t==="dm"?"on":"";
+  t==="roll"?drawRoll():drawDM();
+}
+$("#t1").onclick=()=>show("roll");$("#t2").onclick=()=>show("dm");
+OBR.onReady(async()=>{
+  gm=(await OBR.player.getRole())==="GM";
+  me={id:await OBR.player.getId(),name:await OBR.player.getName(),color:await OBR.player.getColor()};
+  if(gm){
+    $("#t2").style.display="";
+    ps=await OBR.party.getPlayers();
+    OBR.party.onChange(p=>{ps=p;if(tab==="dm"&&!document.activeElement.closest("#v input"))drawDM()});
+  }
+  addEventListener("storage",e=>{if(e.key==="dr.log")drawLog()});
+  show("roll");
+});
+</script></body></html>

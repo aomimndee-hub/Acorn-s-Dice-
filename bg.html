@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8">
+<script type="module">
+import {OBR,CH,MODAL,loadRules,makePlan,spec,fmt} from "./lib.js";
+const seen=new Set();
+function log(p){
+  try{
+    const a=JSON.parse(localStorage.getItem("dr.log")||"[]");
+    a.unshift({n:p.name,c:p.color,s:spec(p),r:fmt(p),t:Date.now()});
+    localStorage.setItem("dr.log",JSON.stringify(a.slice(0,30)));
+  }catch{}
+}
+async function play(p){
+  if(!p||!p.id||!Array.isArray(p.dice)||seen.has(p.id))return;
+  seen.add(p.id);
+  try{localStorage.setItem("dr.seen",JSON.stringify([...seen].slice(-20)))}catch{}
+  try{await OBR.modal.close(MODAL)}catch{}
+  await OBR.modal.open({
+    id:MODAL,
+    url:new URL("dice.html?p="+encodeURIComponent(JSON.stringify(p)),location.href).href,
+    fullScreen:true,hideBackdrop:true,hidePaper:true,disablePointerEvents:true
+  });
+  setTimeout(()=>log(p),5000);
+}
+OBR.onReady(()=>{
+  OBR.broadcast.onMessage(CH,async e=>{
+    const m=e.data;if(!m)return;
+    if(m.k==="plan")play(m.plan);
+    else if(m.k==="req"&&(await OBR.player.getRole())==="GM"){
+      const plan=makePlan(m.req,loadRules());
+      OBR.broadcast.sendMessage(CH,{k:"plan",plan});
+      play(plan);
+    }
+  });
+  addEventListener("storage",e=>{
+    if(e.key==="dr.local"&&e.newValue){try{play(JSON.parse(e.newValue))}catch{}}
+  });
+});
+</script>
