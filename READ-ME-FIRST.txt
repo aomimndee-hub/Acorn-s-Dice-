@@ -1,0 +1,4 @@
+Acorn's Fate Dice - patch for owlbear-rodeo/dice (GPL-3.0)
+Upload these files over the same paths in your fork named  Acorn-s-Dice-
+Then: Settings > Pages > Source = GitHub Actions. Wait for the Actions run to turn green.
+Add to Owlbear: https://aomimndee-hub.github.io/Acorn-s-Dice-/manifest.json
